@@ -1,0 +1,6 @@
+.toolchain/
+build/
+.gradle/
+*.apk
+.idea/
+*.iml

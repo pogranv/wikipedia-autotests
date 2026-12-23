@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+}
+
+group = 'ru.maga'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.55.0'
+    testImplementation 'io.github.bonigarcia:webdrivermanager:5.9.2'
+    testImplementation 'org.testng:testng:7.10.2'
+    testImplementation 'io.appium:java-client:10.1.1'
+}
+
+def chromeBinary = System.getProperty('web.chromeBinary', System.getenv('CHROME_BINARY') ?: '')
+def androidChromedriver = System.getProperty('android.chromedriver', System.getenv('ANDROID_CHROMEDRIVER') ?: '')
+
+tasks.withType(Test).configureEach {
+    useTestNG()
+    systemProperty 'web.chromeBinary', chromeBinary
+    systemProperty 'android.chromedriver', androidChromedriver
+    environment 'SE_CACHE_PATH', layout.projectDirectory.dir('.toolchain/selenium-cache').asFile.absolutePath
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.named('test') {
+    filter {
+        includeTestsMatching 'tests.web.*'
+    }
+}
+
+tasks.register('mobileTest', Test) {
+    filter {
+        includeTestsMatching 'tests.mobile.*'
+    }
+}
